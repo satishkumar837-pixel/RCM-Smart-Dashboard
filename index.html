@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RCM Automation Projects – Satish T</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --blue: #1a3a6b;
+    --accent: #00c2ff;
+    --green: #00e5a0;
+    --amber: #ffb800;
+    --red: #ff4d6d;
+    --surface: #111d35;
+    --card: #162040;
+    --border: #1e3058;
+    --text: #e8edf7;
+    --muted: #7a90b8;
+    --font-main: 'Sora', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: var(--font-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,194,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,194,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* HEADER */
+  header {
+    padding: 48px 0 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(0,194,255,0.1);
+    border: 1px solid rgba(0,194,255,0.3);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+  header h1 { font-size: clamp(28px,4vw,42px); font-weight: 800; line-height: 1.1; }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); margin-top: 10px; font-size: 15px; max-width: 560px; line-height: 1.6; }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .tab {
+    padding: 10px 20px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--font-main);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); color: var(--navy); border-color: var(--accent); }
+  .tab .num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .tab.active .num { background: rgba(0,0,0,0.2); }
+
+  /* PANEL */
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* HOW IT WORKS BANNER */
+  .how-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .how-banner strong { color: var(--text); }
+
+  /* FLOW STEPS */
+  .flow {
+    display: flex; align-items: stretch; gap: 0;
+    margin-bottom: 32px; flex-wrap: wrap;
+  }
+  .flow-step {
+    flex: 1; min-width: 140px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 16px 14px;
+    position: relative;
+    text-align: center;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-size: 18px;
+    z-index: 2;
+    background: var(--navy);
+    padding: 0 2px;
+  }
+  .flow-step .icon { font-size: 24px; margin-bottom: 8px; }
+  .flow-step .label { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .flow-step .desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* DEMO AREA */
+  .demo-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .demo-toolbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .demo-toolbar .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .demo-toolbar .title { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .demo-body { padding: 24px; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--card); color: var(--accent); font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 1px solid rgba(30,48,88,0.5); color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,194,255,0.03); }
+
+  /* STATUS BADGES */
+  .badge-ok { background: rgba(0,229,160,0.12); color: var(--green); border: 1px solid rgba(0,229,160,0.3); padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; font-family: var(--font-mono); white-space: nowrap; }
+  .badge-warn { background: rgba(255,184,0,0.12); color: var(--amber); border: 1px solid rgba(255,184,0,0.3); padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; font-family: var(--font-mono); white-space: nowrap; }
+  .badge-err { background: rgba(255,77,109,0.12); color: var(--red); border: 1px solid rgba(255,77,109,0.3); padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; font-family: var(--font-mono); white-space: nowrap; }
+  .badge-pend { background: rgba(122,144,184,0.12); color: var(--muted); border: 1px solid rgba(122,144,184,0.3); padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; font-family: var(--font-mono); white-space: nowrap; }
+
+  /* BUTTON */
+  .btn {
+    padding: 10px 22px;
+    border-radius: 4px;
+    border: none;
+    font-family: var(--font-main);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary { background: var(--accent); color: var(--navy); }
+  .btn-primary:hover { background: #00d9ff; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,194,255,0.3); }
+  .btn-secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn-secondary:hover { background: rgba(0,194,255,0.1); }
+
+  /* LOG TERMINAL */
+  .terminal {
+    background: #060e1d;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 16px;
+    max-height: 220px;
+    overflow-y: auto;
+    min-height: 80px;
+  }
+  .log-line { display: flex; gap: 10px; }
+  .log-time { color: #3a5080; }
+  .log-ok { color: var(--green); }
+  .log-warn { color: var(--amber); }
+  .log-err { color: var(--red); }
+  .log-info { color: var(--accent); }
+  .log-text { color: #8ba0c8; }
+
+  /* METER BAR */
+  .meter-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .meter-label { font-size: 12px; color: var(--muted); width: 160px; flex-shrink: 0; }
+  .meter-bar-bg { flex: 1; height: 8px; background: var(--card); border-radius: 4px; overflow: hidden; }
+  .meter-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .meter-val { font-family: var(--font-mono); font-size: 12px; color: var(--text); width: 48px; text-align: right; }
+
+  /* STAT CARDS */
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 16px; }
+  .stat-card .s-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .stat-card .s-val { font-size: 28px; font-weight: 800; line-height: 1; }
+  .stat-card .s-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .stat-card.up .s-val { color: var(--green); }
+  .stat-card.down .s-val { color: var(--red); }
+  .stat-card.neutral .s-val { color: var(--accent); }
+  .stat-card.warn .s-val { color: var(--amber); }
+
+  /* DENIAL GRID */
+  .denial-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .denial-item { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
+  .denial-code { font-family: var(--font-mono); font-size: 13px; color: var(--amber); font-weight: 600; margin-bottom: 4px; }
+  .denial-name { font-size: 12px; color: var(--text); margin-bottom: 8px; }
+  .denial-count { font-size: 11px; color: var(--muted); }
+
+  /* PRIORITY TAG */
+  .pri-high { color: var(--red); font-size: 11px; font-weight: 700; font-family: var(--font-mono); }
+  .pri-med { color: var(--amber); font-size: 11px; font-weight: 700; font-family: var(--font-mono); }
+  .pri-low { color: var(--green); font-size: 11px; font-weight: 700; font-family: var(--font-mono); }
+
+  /* INPUT */
+  input, select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-family: var(--font-main);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+
+  .form-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-end; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* STEP EXPLAIN */
+  .step-explain {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    display: none;
+  }
+  .step-explain.show { display: block; }
+  .step-explain strong { color: var(--green); }
+
+  /* PROGRESS STEPPER */
+  .stepper { display: flex; gap: 0; margin-bottom: 20px; }
+  .step-node {
+    flex: 1; text-align: center; position: relative;
+    padding: 12px 8px 8px;
+    cursor: pointer;
+  }
+  .step-node::before {
+    content: '';
+    position: absolute;
+    top: 22px; left: 50%; right: -50%;
+    height: 2px;
+    background: var(--border);
+  }
+  .step-node:last-child::before { display: none; }
+  .step-node.done::before { background: var(--green); }
+  .step-node.active::before { background: linear-gradient(90deg, var(--green), var(--border)); }
+  .step-circle {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    margin: 0 auto 6px;
+    position: relative; z-index: 1;
+    transition: all 0.3s;
+  }
+  .step-node.done .step-circle { background: var(--green); border-color: var(--green); color: var(--navy); }
+  .step-node.active .step-circle { background: var(--accent); border-color: var(--accent); color: var(--navy); }
+  .step-label { font-size: 10px; color: var(--muted); line-height: 1.3; }
+  .step-node.active .step-label { color: var(--accent); font-weight: 600; }
+  .step-node.done .step-label { color: var(--green); }
+
+  /* TOOLTIP */
+  .tip {
+    display: inline-block;
+    background: rgba(0,194,255,0.1);
+    border: 1px solid rgba(0,194,255,0.2);
+    color: var(--accent);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    cursor: help;
+    font-family: var(--font-mono);
+    margin-left: 6px;
+  }
+
+  @media (max-width: 600px) {
+    .flow-step { min-width: 100%; }
+    .flow-step::after { display: none; }
+    .denial-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+      <div>
+        <div class="badge">RCM AUTOMATION PORTFOLIO</div>
+        <h1 style="margin-bottom:6px;">Satish T &mdash; <span>RCM Project Manager</span></h1>
+        <div style="display:flex; flex-wrap:wrap; gap:16px; margin:10px 0;">
+          <a href="mailto:satishkumar837@gmail.com" style="color:var(--accent); text-decoration:none; font-size:13px; display:flex; align-items:center; gap:6px;">&#9993; satishkumar837@gmail.com</a>
+          <a href="tel:+917842905401" style="color:var(--muted); text-decoration:none; font-size:13px; display:flex; align-items:center; gap:6px;">&#128222; +91 7842905401</a>
+          <span style="color:var(--muted); font-size:13px; display:flex; align-items:center; gap:6px;">&#128205; Hyderabad, Telangana</span>
+        </div>
+        <p style="max-width:580px;">15+ years in US Healthcare RCM &mdash; specializing in <strong style="color:var(--accent)">Eligibility &amp; Benefits Verification Automation</strong> and <strong style="color:var(--accent)">A.R Calling Automation</strong>. The 4 interactive demos below showcase real workflows I design and manage.</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-end; flex-shrink:0;">
+        <a href="mailto:satishkumar837@gmail.com" class="btn btn-primary" style="text-decoration:none; white-space:nowrap;">&#128235; Hire Me &mdash; Contact Satish</a>
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:10px 16px; font-size:11px; color:var(--muted); text-align:center; line-height:1.8;">
+          <div style="color:var(--text); font-weight:700; font-size:13px; margin-bottom:2px;">15+ Years RCM Experience</div>
+          <div>Project Manager &middot; iMerit Tech (Current)</div>
+          <div>R1 RCM &middot; Pcube MBS &middot; Sai Systems</div>
+          <div style="margin-top:4px; color:var(--accent);">Hyderabad &middot; Pune &middot; Multi-site</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div style="margin-bottom:16px;">
+    <div style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:2px; margin-bottom:6px;">Live Project Simulations — Click to Explore</div>
+    <div style="font-size:13px; color:var(--muted);">Each tab below is an interactive simulation of a real RCM automation workflow. Click the buttons inside each project to see them run.</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel(0)"><span class="num">1</span> E&B Verification Bot</button>
+    <button class="tab" onclick="showPanel(1)"><span class="num">2</span> A.R Follow-Up Dashboard</button>
+    <button class="tab" onclick="showPanel(2)"><span class="num">3</span> Eligibility Tracker</button>
+    <button class="tab" onclick="showPanel(3)"><span class="num">4</span> Denial Root Cause</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- PROJECT 1: E&B Verification Bot -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="panel active" id="panel-0">
+    <div class="how-banner">
+      <strong>🤖 What this project is:</strong> A UiPath RPA bot that automatically opens Availity, types in each patient's details, reads their eligibility result, and saves it to a spreadsheet — all without anyone doing it manually. You build this using drag-and-drop in UiPath. <strong>Zero coding.</strong>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step"><div class="icon">📋</div><div class="label">Input</div><div class="desc">Patient list in Excel</div></div>
+      <div class="flow-step"><div class="icon">🤖</div><div class="label">Bot Runs</div><div class="desc">Opens Availity portal</div></div>
+      <div class="flow-step"><div class="icon">🔍</div><div class="label">Check</div><div class="desc">Looks up each patient</div></div>
+      <div class="flow-step"><div class="icon">📊</div><div class="label">Result</div><div class="desc">Reads coverage data</div></div>
+      <div class="flow-step"><div class="icon">💾</div><div class="label">Save</div><div class="desc">Updates Excel + alerts</div></div>
+    </div>
+
+    <div class="demo-area">
+      <div class="demo-toolbar">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#ffbd2e"></div>
+        <div class="dot" style="background:#28c940"></div>
+        <div class="title">UiPath Bot — Batch Eligibility Verification — Running</div>
+        <div style="margin-left:auto; display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="runEligBot()" id="elig-btn">▶ Run Bot</button>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="stat-row" id="elig-stats">
+          <div class="stat-card neutral"><div class="s-label">Total Patients</div><div class="s-val">8</div><div class="s-sub">Scheduled today</div></div>
+          <div class="stat-card up"><div class="s-label">Active Coverage</div><div class="s-val" id="s-active">0</div><div class="s-sub">Verified OK</div></div>
+          <div class="stat-card warn"><div class="s-label">Issues Flagged</div><div class="s-val" id="s-issues">0</div><div class="s-sub">Needs attention</div></div>
+          <div class="stat-card down"><div class="s-label">Inactive / Error</div><div class="s-val" id="s-inactive">0</div><div class="s-sub">Do not bill</div></div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Patient Name</th>
+              <th>Payer</th>
+              <th>DOS</th>
+              <th>Deductible</th>
+              <th>Co-Pay</th>
+              <th>Auth Req?</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="elig-tbody">
+            <tr><td>James Mitchell</td><td>Aetna</td><td>04/25/2026</td><td>—</td><td>—</td><td>—</td><td><span class="badge-pend">PENDING</span></td></tr>
+            <tr><td>Maria Santos</td><td>BCBS</td><td>04/25/2026</td><td>—</td><td>—</td><td>—</td><td><span class="badge-pend">PENDING</span></td></tr>
+            <tr><td>Robert Chen</td><td>UHC</td><td>04/25/2026</td><td>—</td><td>—</td><td>—</td><td><span class="badge-pend">PENDING</span></td></tr>
+            <tr><td>Linda Okafor</td><td>Cigna</td><td>04/25/2026</td><td>—</td><td>—</td><td>—</td><td><span class="badge-pend">PENDING</span></td></tr>
+            <tr><td>Tom Bradshaw</td><td>Medicare</td><td>04/25/2026</td><td>—</td><td>—</td><td>—</td><td><span class="badge-pend">PENDING</span></td></tr>
+            <tr><td>Priya Nair</td><td>Humana</td><td>04/25/2026</td><td>—</td><td>—</td><td>—</td><td><span class="badge-pend">PENDING</span></td></tr>
+            <tr><td>David Wu</td><td>Molina</td><td>04/25/2026</td><td>—</td><td>—</td><td>—</td><td><span class="badge-pend">PENDING</span></td></tr>
+            <tr><td>Sarah Johnson</td><td>Aetna</td><td>04/25/2026</td><td>—</td><td>—</td><td>—</td><td><span class="badge-pend">PENDING</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="terminal" id="elig-log">
+          <div class="log-line"><span class="log-time">00:00</span><span class="log-info">[BOT]</span><span class="log-text">Ready. Click "Run Bot" to start batch eligibility verification.</span></div>
+        </div>
+
+        <div class="step-explain show" style="margin-top:16px;">
+          💡 <strong style="color:var(--accent)">How you'd build this in UiPath:</strong> Open UiPath Studio → drag "Excel Read Range" → drag "Open Browser" (Availity URL) → drag "Type Into" for patient fields → drag "Get Text" to read the result → drag "Write Cell" to save back to Excel. <strong>Each arrow = one drag-and-drop block.</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- PROJECT 2: A.R Dashboard -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-1">
+    <div class="how-banner">
+      <strong>📊 What this project is:</strong> A Power BI or Excel dashboard that automatically pulls A.R data and shows aging buckets, collection ratios, and denial trends in real time. You build this by connecting Power BI to your billing system export — drag columns into charts. <strong>Zero coding.</strong>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step"><div class="icon">🗄️</div><div class="label">Data Source</div><div class="desc">Billing system export</div></div>
+      <div class="flow-step"><div class="icon">🔄</div><div class="label">Auto Refresh</div><div class="desc">Power BI pulls daily</div></div>
+      <div class="flow-step"><div class="icon">📈</div><div class="label">Visualize</div><div class="desc">Charts auto-update</div></div>
+      <div class="flow-step"><div class="icon">🚨</div><div class="label">Alerts</div><div class="desc">Flag aging thresholds</div></div>
+      <div class="flow-step"><div class="icon">📧</div><div class="label">Report</div><div class="desc">Auto-email to client</div></div>
+    </div>
+
+    <div class="demo-area">
+      <div class="demo-toolbar">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#ffbd2e"></div>
+        <div class="dot" style="background:#28c940"></div>
+        <div class="title">A.R Aging Dashboard — April 2026 — Auto-Refreshed Daily</div>
+        <div style="margin-left:auto;">
+          <select onchange="filterPayer(this.value)" style="font-size:12px; padding:6px 10px;">
+            <option value="all">All Payers</option>
+            <option value="aetna">Aetna</option>
+            <option value="bcbs">BCBS</option>
+            <option value="uhc">UHC</option>
+            <option value="medicare">Medicare</option>
+          </select>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="stat-row">
+          <div class="stat-card neutral"><div class="s-label">Total A.R Value</div><div class="s-val">$284K</div><div class="s-sub">All open claims</div></div>
+          <div class="stat-card up"><div class="s-label">Net Collection Rate</div><div class="s-val">91.4%</div><div class="s-sub">↑ 3.2% vs last month</div></div>
+          <div class="stat-card warn"><div class="s-label">Days in A.R</div><div class="s-val">38.2</div><div class="s-sub">Target: &lt;35 days</div></div>
+          <div class="stat-card down"><div class="s-label">120+ Day Bucket</div><div class="s-val">$31K</div><div class="s-sub">⚠ Escalate now</div></div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; font-weight:700;">A.R Aging Buckets — Dollar Value</div>
+          <div class="meter-row"><div class="meter-label">0–30 Days</div><div class="meter-bar-bg"><div class="meter-bar-fill" style="width:72%; background:var(--green);"></div></div><div class="meter-val" style="color:var(--green)">$72K</div></div>
+          <div class="meter-row"><div class="meter-label">31–60 Days</div><div class="meter-bar-bg"><div class="meter-bar-fill" style="width:58%; background:#4dd9ac;"></div></div><div class="meter-val">$58K</div></div>
+          <div class="meter-row"><div class="meter-label">61–90 Days</div><div class="meter-bar-bg"><div class="meter-bar-fill" style="width:45%; background:var(--amber);"></div></div><div class="meter-val" style="color:var(--amber)">$45K</div></div>
+          <div class="meter-row"><div class="meter-label">91–120 Days</div><div class="meter-bar-bg"><div class="meter-bar-fill" style="width:38%; background:#ff8c42;"></div></div><div class="meter-val" style="color:#ff8c42">$38K</div></div>
+          <div class="meter-row"><div class="meter-label">120+ Days</div><div class="meter-bar-bg"><div class="meter-bar-fill" style="width:31%; background:var(--red);"></div></div><div class="meter-val" style="color:var(--red)">$31K</div></div>
+        </div>
+
+        <table>
+          <thead><tr><th>Claim ID</th><th>Patient</th><th>Payer</th><th>Amount</th><th>Age (Days)</th><th>Denial Code</th><th>Priority</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td class="mono" style="font-family:var(--font-mono)">CLM-4821</td><td>Tom Bradshaw</td><td>Medicare</td><td>$4,200</td><td style="color:var(--red); font-weight:700">148</td><td><span class="tip">CO-97</span></td><td><span class="pri-high">● HIGH</span></td><td><button class="btn btn-primary" style="padding:4px 12px; font-size:11px;" onclick="showAction('CO-97 — Bundled service. Resubmit with modifier 59 or 25. Check LCD policy.')">Take Action</button></td></tr>
+            <tr><td class="mono" style="font-family:var(--font-mono)">CLM-4756</td><td>Sarah Johnson</td><td>Aetna</td><td>$2,850</td><td style="color:var(--red); font-weight:700">122</td><td><span class="tip">PR-96</span></td><td><span class="pri-high">● HIGH</span></td><td><button class="btn btn-primary" style="padding:4px 12px; font-size:11px;" onclick="showAction('PR-96 — Non-covered charge. Verify plan benefits, bill patient or write off.')">Take Action</button></td></tr>
+            <tr><td class="mono" style="font-family:var(--font-mono)">CLM-4812</td><td>Linda Okafor</td><td>Cigna</td><td>$1,600</td><td style="color:var(--amber); font-weight:700">88</td><td><span class="tip">CO-4</span></td><td><span class="pri-med">● MED</span></td><td><button class="btn btn-secondary" style="padding:4px 12px; font-size:11px;" onclick="showAction('CO-4 — Service inconsistent with modifier. Review coding and resubmit with correct modifier.')">Take Action</button></td></tr>
+            <tr><td class="mono" style="font-family:var(--font-mono)">CLM-4798</td><td>James Mitchell</td><td>Aetna</td><td>$980</td><td style="color:var(--amber); font-weight:700">67</td><td><span class="tip">CO-16</span></td><td><span class="pri-med">● MED</span></td><td><button class="btn btn-secondary" style="padding:4px 12px; font-size:11px;" onclick="showAction('CO-16 — Claim missing information. Identify missing field (NPI, DX code) and resubmit.')">Take Action</button></td></tr>
+            <tr><td class="mono" style="font-family:var(--font-mono)">CLM-4833</td><td>David Wu</td><td>Molina</td><td>$520</td><td style="color:var(--green);">22</td><td>—</td><td><span class="pri-low">● LOW</span></td><td><button class="btn btn-secondary" style="padding:4px 12px; font-size:11px;" onclick="showAction('Claim in normal processing window. No action needed yet. Monitor at 30 days.')">Monitor</button></td></tr>
+          </tbody>
+        </table>
+        <div id="action-box" style="display:none; margin-top:16px; background:#0a1e0e; border:1px solid var(--green); border-radius:6px; padding:14px 18px; font-size:13px; color:var(--green); font-family:var(--font-mono);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- PROJECT 3: Eligibility Tracker (Power Automate) -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-2">
+    <div class="how-banner">
+      <strong>⚡ What this project is:</strong> A Microsoft Power Automate workflow that runs every morning, checks which patients have appointments, verifies their eligibility, and automatically sends alert emails if there's a problem — before the patient even arrives. <strong>Built by clicking, not coding.</strong>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step"><div class="icon">⏰</div><div class="label">Trigger</div><div class="desc">Every day at 6 AM</div></div>
+      <div class="flow-step"><div class="icon">📅</div><div class="label">Get List</div><div class="desc">Pull today's schedule</div></div>
+      <div class="flow-step"><div class="icon">🔍</div><div class="label">Check Each</div><div class="desc">Verify E&B for all</div></div>
+      <div class="flow-step"><div class="icon">🚦</div><div class="label">Decision</div><div class="desc">OK / Issue / Alert</div></div>
+      <div class="flow-step"><div class="icon">📧</div><div class="label">Notify</div><div class="desc">Email billing team</div></div>
+    </div>
+
+    <div class="demo-area">
+      <div class="demo-toolbar">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#ffbd2e"></div>
+        <div class="dot" style="background:#28c940"></div>
+        <div class="title">Power Automate — Eligibility Tracker — Today's Run: 6:00 AM</div>
+        <div style="margin-left:auto;">
+          <button class="btn btn-primary" onclick="runTracker()">▶ Simulate Today's Run</button>
+        </div>
+      </div>
+      <div class="demo-body">
+
+        <div style="margin-bottom:20px;" id="tracker-stepper">
+          <div class="stepper">
+            <div class="step-node" id="ts0"><div class="step-circle">1</div><div class="step-label">Trigger<br>6:00 AM</div></div>
+            <div class="step-node" id="ts1"><div class="step-circle">2</div><div class="step-label">Fetch<br>Schedule</div></div>
+            <div class="step-node" id="ts2"><div class="step-circle">3</div><div class="step-label">Check<br>Eligibility</div></div>
+            <div class="step-node" id="ts3"><div class="step-circle">4</div><div class="step-label">Flag<br>Issues</div></div>
+            <div class="step-node" id="ts4"><div class="step-circle">5</div><div class="step-label">Send<br>Alerts</div></div>
+            <div class="step-node" id="ts5"><div class="step-circle">✓</div><div class="step-label">Complete</div></div>
+          </div>
+        </div>
+
+        <table id="tracker-table">
+          <thead><tr><th>Patient</th><th>Appt Time</th><th>Payer</th><th>Coverage</th><th>Auth Expires</th><th>Issue</th><th>Alert Sent</th></tr></thead>
+          <tbody>
+            <tr><td>Maria Santos</td><td>9:00 AM</td><td>BCBS</td><td id="tc0">—</td><td id="ta0">—</td><td id="ti0">—</td><td id="tl0">—</td></tr>
+            <tr><td>Robert Chen</td><td>9:30 AM</td><td>UHC</td><td id="tc1">—</td><td id="ta1">—</td><td id="ti1">—</td><td id="tl1">—</td></tr>
+            <tr><td>Priya Nair</td><td>10:00 AM</td><td>Humana</td><td id="tc2">—</td><td id="ta2">—</td><td id="ti2">—</td><td id="tl2">—</td></tr>
+            <tr><td>Tom Bradshaw</td><td>10:30 AM</td><td>Medicare</td><td id="tc3">—</td><td id="ta3">—</td><td id="ti3">—</td><td id="tl3">—</td></tr>
+            <tr><td>Linda Okafor</td><td>11:00 AM</td><td>Cigna</td><td id="tc4">—</td><td id="ta4">—</td><td id="ti4">—</td><td id="tl4">—</td></tr>
+          </tbody>
+        </table>
+
+        <div class="terminal" id="tracker-log">
+          <div class="log-line"><span class="log-time">06:00</span><span class="log-info">[FLOW]</span><span class="log-text">Workflow idle. Click "Simulate Today's Run" to start.</span></div>
+        </div>
+
+        <div class="step-explain show" style="margin-top:12px;">
+          💡 <strong style="color:var(--accent)">How you'd build this in Power Automate:</strong> New Flow → "Schedule" trigger (6 AM daily) → "Get rows" from Excel/SharePoint → "Apply to each" patient → "HTTP" action to call Availity API → "Condition" (If coverage = active) → "Send email" if issue found. Every step is a clickable block.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- PROJECT 4: Denial Root Cause Analysis -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="panel" id="panel-3">
+    <div class="how-banner">
+      <strong>🔬 What this project is:</strong> An Excel or Power BI report that automatically categorizes denials by CO/PR code, calculates trends over time, and shows which payers and departments have the most issues. You build this with Excel Pivot Tables or Power BI's drag-and-drop chart builder. <strong>No coding — just data analysis thinking.</strong>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step"><div class="icon">📥</div><div class="label">Import</div><div class="desc">Denial export from system</div></div>
+      <div class="flow-step"><div class="icon">🏷️</div><div class="label">Categorize</div><div class="desc">Group by CO/PR codes</div></div>
+      <div class="flow-step"><div class="icon">📊</div><div class="label">Analyze</div><div class="desc">Trends by payer/dept</div></div>
+      <div class="flow-step"><div class="icon">🎯</div><div class="label">Root Cause</div><div class="desc">Identify top issues</div></div>
+      <div class="flow-step"><div class="icon">✅</div><div class="label">Action Plan</div><div class="desc">Fix & prevent</div></div>
+    </div>
+
+    <div class="demo-area">
+      <div class="demo-toolbar">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#ffbd2e"></div>
+        <div class="dot" style="background:#28c940"></div>
+        <div class="title">Denial Root Cause Analysis — April 2026 — All Clients</div>
+        <div style="margin-left:auto;">
+          <button class="btn btn-primary" onclick="addDenial()">+ Add Denial Entry</button>
+        </div>
+      </div>
+      <div class="demo-body">
+
+        <div class="stat-row">
+          <div class="stat-card down"><div class="s-label">Total Denials</div><div class="s-val" id="d-total">47</div><div class="s-sub">This month</div></div>
+          <div class="stat-card warn"><div class="s-label">Denial Rate</div><div class="s-val">8.3%</div><div class="s-sub">Target: &lt;5%</div></div>
+          <div class="stat-card up"><div class="s-label">Resolved</div><div class="s-val" id="d-resolved">31</div><div class="s-sub">65.9% resolution rate</div></div>
+          <div class="stat-card neutral"><div class="s-label">$$ at Risk</div><div class="s-val">$42K</div><div class="s-sub">Pending resolution</div></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px;">
+          <div>
+            <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; font-weight:700;">Top Denial Codes</div>
+            <div class="denial-grid" style="grid-template-columns:1fr;">
+              <div class="denial-item">
+                <div class="denial-code">CO-97 <span style="color:var(--muted); font-size:11px;">Bundled Service</span></div>
+                <div class="meter-bar-bg" style="margin:6px 0;"><div class="meter-bar-fill" style="width:80%; background:var(--red);"></div></div>
+                <div class="denial-count">14 claims · $12,400 · <span style="color:var(--amber)">Fix: Add modifier 59/25</span></div>
+              </div>
+              <div class="denial-item">
+                <div class="denial-code">CO-4 <span style="color:var(--muted); font-size:11px;">Modifier Issue</span></div>
+                <div class="meter-bar-bg" style="margin:6px 0;"><div class="meter-bar-fill" style="width:55%; background:#ff8c42;"></div></div>
+                <div class="denial-count">10 claims · $8,200 · <span style="color:var(--amber)">Fix: Review modifier usage</span></div>
+              </div>
+              <div class="denial-item">
+                <div class="denial-code">PR-96 <span style="color:var(--muted); font-size:11px;">Non-Covered</span></div>
+                <div class="meter-bar-bg" style="margin:6px 0;"><div class="meter-bar-fill" style="width:42%; background:var(--amber);"></div></div>
+                <div class="denial-count">8 claims · $6,100 · <span style="color:var(--amber)">Fix: Verify benefits upfront</span></div>
+              </div>
+              <div class="denial-item">
+                <div class="denial-code">CO-16 <span style="color:var(--muted); font-size:11px;">Missing Info</span></div>
+                <div class="meter-bar-bg" style="margin:6px 0;"><div class="meter-bar-fill" style="width:30%; background:#4dd9ac;"></div></div>
+                <div class="denial-count">6 claims · $4,800 · <span style="color:var(--green)">Fix: Billing checklist</span></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; font-weight:700;">Denials by Payer</div>
+            <table style="font-size:12px;">
+              <thead><tr><th>Payer</th><th>Count</th><th>Value</th><th>Top Code</th><th>Trend</th></tr></thead>
+              <tbody id="denial-tbody">
+                <tr><td>Aetna</td><td>14</td><td>$13.2K</td><td><span class="tip">CO-97</span></td><td style="color:var(--red)">↑ +3</td></tr>
+                <tr><td>BCBS</td><td>11</td><td>$9.8K</td><td><span class="tip">CO-4</span></td><td style="color:var(--amber)">→ 0</td></tr>
+                <tr><td>UHC</td><td>9</td><td>$8.1K</td><td><span class="tip">PR-96</span></td><td style="color:var(--green)">↓ -2</td></tr>
+                <tr><td>Medicare</td><td>7</td><td>$6.4K</td><td><span class="tip">CO-16</span></td><td style="color:var(--green)">↓ -1</td></tr>
+                <tr><td>Cigna</td><td>6</td><td>$4.5K</td><td><span class="tip">CO-97</span></td><td style="color:var(--red)">↑ +2</td></tr>
+              </tbody>
+            </table>
+
+            <div style="margin-top:16px;">
+              <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; font-weight:700;">Add New Denial</div>
+              <div class="form-row" id="denial-form" style="display:none; flex-direction:column;">
+                <div class="form-row">
+                  <div class="form-group"><label>Payer</label>
+                    <select id="d-payer"><option>Aetna</option><option>BCBS</option><option>UHC</option><option>Medicare</option><option>Cigna</option></select>
+                  </div>
+                  <div class="form-group"><label>Code</label>
+                    <select id="d-code"><option>CO-97</option><option>CO-4</option><option>PR-96</option><option>CO-16</option></select>
+                  </div>
+                  <div class="form-group"><label>Amount</label>
+                    <input id="d-amount" type="text" placeholder="$0" style="width:90px;">
+                  </div>
+                  <div class="form-group" style="justify-content:flex-end;">
+                    <button class="btn btn-primary" onclick="submitDenial()">Add</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:16px 20px;">
+          <div style="font-size:12px; color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;">📋 Auto-Generated Action Plan</div>
+          <div style="font-size:13px; color:var(--muted); line-height:1.8;">
+            <div>🔴 <strong style="color:var(--text)">Priority 1:</strong> CO-97 denials from Aetna spiking — conduct coding team training on bundling rules this week.</div>
+            <div>🟡 <strong style="color:var(--text)">Priority 2:</strong> Implement pre-authorization checklist for Cigna surgical claims to prevent CO-97 recurrence.</div>
+            <div>🟢 <strong style="color:var(--text)">Priority 3:</strong> Create E&B verification SOP to catch PR-96 (non-covered) issues before date of service.</div>
+            <div>✅ <strong style="color:var(--text)">Win:</strong> UHC and Medicare denial rates declining — current workflows working for those payers.</div>
+          </div>
+        </div>
+
+        <div class="step-explain show" style="margin-top:12px;">
+          💡 <strong style="color:var(--accent)">How you'd build this in Excel/Power BI:</strong> Export denial report from billing system → Open in Excel → Insert Pivot Table → Drag "Denial Code" to Rows, "Count" to Values → Insert chart. In Power BI: click "Get Data" → connect to export → drag fields onto canvas. <strong>The thinking is RCM knowledge — that's YOUR expertise.</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="margin-top:60px; border-top:1px solid var(--border); padding-top:32px; text-align:center;">
+    <div style="font-size:22px; font-weight:800; color:var(--text); margin-bottom:8px;">Interested in working together?</div>
+    <div style="font-size:14px; color:var(--muted); margin-bottom:20px;">I'm open to RCM Project Manager and Automation Lead roles across US Healthcare clients.</div>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a href="mailto:satishkumar837@gmail.com" class="btn btn-primary" style="text-decoration:none; font-size:14px; padding:12px 28px;">&#128235; Email Satish</a>
+      <a href="tel:+917842905401" class="btn btn-secondary" style="text-decoration:none; font-size:14px; padding:12px 28px;">&#128222; +91 7842905401</a>
+    </div>
+    <div style="margin-top:24px; font-size:11px; color:var(--border);">Satish T &middot; RCM Project Manager &middot; Hyderabad, Telangana &middot; satishkumar837@gmail.com</div>
+  </div>
+
+</div>
+
+<script>
+// ── Tab Navigation ──────────────────────────────────────
+function showPanel(i) {
+  document.querySelectorAll('.panel').forEach((p,j) => p.classList.toggle('active', i===j));
+  document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('active', i===j));
+}
+
+// ── Project 1: E&B Bot ──────────────────────────────────
+const eligData = [
+  { ded:'$1,500', cop:'$30', auth:'No', status:'ok', note:'Active PPO coverage confirmed.' },
+  { ded:'$2,000', cop:'$50', auth:'Yes', status:'warn', note:'⚠ Auth required — contact Cigna before service.' },
+  { ded:'$500', cop:'$20', auth:'No', status:'ok', note:'Active HMO confirmed.' },
+  { ded:'N/A', cop:'N/A', auth:'N/A', status:'err', note:'🚫 Coverage INACTIVE — policy terminated 03/31/2026.' },
+  { ded:'$0', cop:'$0', auth:'No', status:'ok', note:'Medicare Part B active.' },
+  { ded:'$3,000', cop:'$40', auth:'Yes', status:'warn', note:'⚠ Auth expires in 3 days — renew immediately.' },
+  { ded:'$800', cop:'$25', auth:'No', status:'ok', note:'Medicaid managed care active.' },
+  { ded:'$1,200', cop:'$35', auth:'No', status:'ok', note:'Active coverage — no issues.' },
+];
+
+function addLog(id, type, msg) {
+  const el = document.getElementById(id);
+  const now = new Date();
+  const t = `${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  el.innerHTML += `<div class="log-line"><span class="log-time">${t}</span><span class="log-${type}">[${type.toUpperCase()}]</span><span class="log-text"> ${msg}</span></div>`;
+  el.scrollTop = el.scrollHeight;
+}
+
+async function runEligBot() {
+  const btn = document.getElementById('elig-btn');
+  btn.disabled = true; btn.textContent = '⏳ Running...';
+  const log = document.getElementById('elig-log');
+  log.innerHTML = '';
+  let active=0, issues=0, inactive=0;
+
+  addLog('elig-log','info','Bot started — connecting to Availity portal...');
+  await delay(700);
+  addLog('elig-log','ok','Connected. Reading patient list from Excel (8 rows).');
+  await delay(500);
+
+  const rows = document.querySelectorAll('#elig-tbody tr');
+  for (let i=0; i<rows.length; i++) {
+    await delay(600);
+    const d = eligData[i];
+    const name = rows[i].cells[0].textContent;
+    addLog('elig-log','info',`Checking ${name}...`);
+    await delay(400);
+
+    rows[i].cells[3].textContent = d.ded;
+    rows[i].cells[4].textContent = d.cop;
+    rows[i].cells[5].textContent = d.auth;
+    let badge, logType;
+    if (d.status === 'ok') { badge = '<span class="badge-ok">ACTIVE</span>'; active++; logType='ok'; }
+    else if (d.status === 'warn') { badge = '<span class="badge-warn">ACTION NEEDED</span>'; issues++; logType='warn'; }
+    else { badge = '<span class="badge-err">INACTIVE</span>'; inactive++; logType='err'; }
+    rows[i].cells[6].innerHTML = badge;
+    addLog('elig-log', logType, `${name}: ${d.note}`);
+    document.getElementById('s-active').textContent = active;
+    document.getElementById('s-issues').textContent = issues;
+    document.getElementById('s-inactive').textContent = inactive;
+  }
+  await delay(400);
+  addLog('elig-log','ok',`✅ Bot complete. Saving results to Excel. Sending alert emails for ${issues+inactive} flagged patients.`);
+  btn.disabled = false; btn.textContent = '↺ Run Again';
+}
+
+// ── Project 2: A.R Dashboard ────────────────────────────
+function showAction(msg) {
+  const box = document.getElementById('action-box');
+  box.style.display = 'block';
+  box.innerHTML = '📋 Recommended Action: ' + msg;
+}
+
+// ── Project 3: Eligibility Tracker ──────────────────────
+const trackerData = [
+  { cov:'Active', auth:'08/15/2026', issue:'None', alert:'No alert needed', ok:true },
+  { cov:'Active', auth:'Expired 04/20', issue:'Auth Expired', alert:'⚠ Email sent to billing team', ok:false },
+  { cov:'Inactive', auth:'N/A', issue:'Policy terminated', alert:'🚫 Alert sent — reschedule or self-pay', ok:false },
+  { cov:'Active', auth:'04/30/2026', issue:'Auth expires in 5 days', alert:'⚠ Renewal reminder sent', ok:false },
+  { cov:'Active', auth:'N/A', issue:'None', alert:'No alert needed', ok:true },
+];
+
+async function runTracker() {
+  const steps = ['ts0','ts1','ts2','ts3','ts4','ts5'];
+  const log = document.getElementById('tracker-log');
+  log.innerHTML = '';
+
+  // Reset
+  steps.forEach(s => { document.getElementById(s).className = 'step-node'; });
+  for(let i=0;i<5;i++){
+    ['tc','ta','ti','tl'].forEach(p=>{document.getElementById(p+i).textContent='—';});
+  }
+
+  const activate = async (idx, msg, logType='info') => {
+    steps.slice(0,idx).forEach(s => document.getElementById(s).className='step-node done');
+    document.getElementById(steps[idx]).className='step-node active';
+    addLog('tracker-log', logType, msg);
+    await delay(800);
+  };
+
+  await activate(0, 'Scheduled trigger fired at 6:00 AM.');
+  await activate(1, 'Fetching today\'s appointment schedule from SharePoint...');
+  addLog('tracker-log','ok','5 appointments found for April 25, 2026.');
+  await delay(500);
+  await activate(2, 'Calling Availity API to verify eligibility for each patient...');
+
+  for(let i=0;i<5;i++){
+    await delay(550);
+    const d = trackerData[i];
+    document.getElementById('tc'+i).innerHTML = d.ok ? `<span class="badge-ok">${d.cov}</span>` : `<span class="badge-err">${d.cov}</span>`;
+    document.getElementById('ta'+i).textContent = d.auth;
+    document.getElementById('ti'+i).innerHTML = d.issue==='None' ? '<span style="color:var(--green)">None</span>' : `<span style="color:var(--amber)">${d.issue}</span>`;
+    addLog('tracker-log', d.ok?'ok':'warn', `Patient ${i+1}: ${d.issue}`);
+  }
+
+  await activate(3, 'Evaluating conditions — flagging 3 issues found...');
+  await delay(400);
+  await activate(4, 'Sending alert emails via Outlook for 3 flagged patients...');
+  for(let i=0;i<5;i++){
+    document.getElementById('tl'+i).innerHTML = trackerData[i].ok
+      ? '<span style="color:var(--muted); font-size:12px;">—</span>'
+      : `<span style="color:var(--amber); font-size:12px;">${trackerData[i].alert}</span>`;
+    await delay(300);
+  }
+  steps.forEach(s => document.getElementById(s).className='step-node done');
+  addLog('tracker-log','ok','✅ Flow complete. 3 alerts sent. 2 patients clear. Run logged.');
+}
+
+// ── Project 4: Denial ───────────────────────────────────
+let totalDenials = 47, totalResolved = 31;
+function addDenial() {
+  const form = document.getElementById('denial-form');
+  form.style.display = form.style.display === 'none' ? 'flex' : 'none';
+}
+function submitDenial() {
+  const payer = document.getElementById('d-payer').value;
+  const code = document.getElementById('d-code').value;
+  const amount = document.getElementById('d-amount').value || '$0';
+  totalDenials++;
+  document.getElementById('d-total').textContent = totalDenials;
+  const tbody = document.getElementById('denial-tbody');
+  const row = tbody.insertRow(0);
+  row.innerHTML = `<td>${payer}</td><td>1</td><td>${amount}</td><td><span class="tip">${code}</span></td><td style="color:var(--red)">↑ New</td>`;
+  row.style.background = 'rgba(255,184,0,0.05)';
+  document.getElementById('denial-form').style.display = 'none';
+  document.getElementById('d-amount').value = '';
+}
+
+// ── Utilities ────────────────────────────────────────────
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>
